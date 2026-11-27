@@ -12,6 +12,7 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.util.OptionalLong;
 
 @Service
 @RequiredArgsConstructor
@@ -42,18 +43,25 @@ public class TotpService {
     }
 
     public boolean verificar(String secreto, String codigo) {
+        return contadorCoincidente(secreto, codigo).isPresent();
+    }
+
+    public OptionalLong contadorCoincidente(String secreto, String codigo) {
         if (codigo == null || !codigo.matches("\\d{" + DIGITOS + "}")) {
-            return false;
+            return OptionalLong.empty();
         }
         byte[] clave = Base32.decodificar(secreto);
         long contadorActual = reloj.instant().getEpochSecond() / PERIODO_SEGUNDOS;
-        boolean coincide = false;
+        long coincidente = -1;
         for (int desfase = -VENTANA; desfase <= VENTANA; desfase++) {
-            String esperado = generarCodigo(clave, contadorActual + desfase);
-            coincide |= MessageDigest.isEqual(
-                    esperado.getBytes(StandardCharsets.UTF_8), codigo.getBytes(StandardCharsets.UTF_8));
+            long contador = contadorActual + desfase;
+            String esperado = generarCodigo(clave, contador);
+            if (MessageDigest.isEqual(
+                    esperado.getBytes(StandardCharsets.UTF_8), codigo.getBytes(StandardCharsets.UTF_8))) {
+                coincidente = contador;
+            }
         }
-        return coincide;
+        return coincidente < 0 ? OptionalLong.empty() : OptionalLong.of(coincidente);
     }
 
     String generarCodigo(byte[] clave, long contador) {
