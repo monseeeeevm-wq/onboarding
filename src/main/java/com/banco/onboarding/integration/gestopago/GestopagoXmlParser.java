@@ -45,6 +45,25 @@ public class GestopagoXmlParser {
         return List.copyOf(productos);
     }
 
+    public RespuestaTransaccion parsearTransaccion(String xml) {
+        Element raiz = leerRaiz(xml);
+        NodeList mensajes = raiz.getElementsByTagName("MENSAJE");
+        if (mensajes.getLength() == 0) {
+            throw respuestaInvalida();
+        }
+        Element mensaje = (Element) mensajes.item(0);
+        String codigo = textoDe(mensaje, "CODIGO");
+        if (codigo.isBlank()) {
+            throw respuestaInvalida();
+        }
+        return new RespuestaTransaccion(
+                codigo,
+                textoDe(mensaje, "TEXTO"),
+                aLargo(textoDe(raiz, "ID_TX")),
+                textoDe(raiz, "NUM_AUTORIZACION"),
+                xml);
+    }
+
     private ProductoGestopago aProducto(Element e) {
         return new ProductoGestopago(
                 Integer.valueOf(e.getAttribute("idServicio")),
@@ -89,6 +108,14 @@ public class GestopagoXmlParser {
     private String textoDe(Element padre, String etiqueta) {
         NodeList nodos = padre.getElementsByTagName(etiqueta);
         return nodos.getLength() == 0 ? "" : nodos.item(0).getTextContent().trim();
+    }
+
+    private Long aLargo(String texto) {
+        try {
+            return texto.isBlank() ? null : Long.valueOf(texto);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private GestopagoRespuestaException respuestaInvalida() {
