@@ -4,3 +4,7 @@ spring.datasource.password=TU_PASSWORD
 gestopago.id-distribuidor=TU_ID_DISTRIBUIDOR
 gestopago.codigo-dispositivo=TU_CODIGO_DISPOSITIVO
 gestopago.password=TU_PASSWORD
+seguridad.jwt.secreto=GENERA_UNA_CLAVE_ALEATORIA_DE_48_BYTES_EN_BASE64
+
+gestopago.aes-key=LLAVE_AES_EN_BASE64
+gestopago.aes-iv=IV_EN_BASE64

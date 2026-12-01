@@ -21,7 +21,6 @@ import java.util.concurrent.locks.ReentrantLock;
 @RequiredArgsConstructor
 public class GestopagoTokenProvider {
 
-    /** El proveedor emite tokens de 24 h; se renueva antes para no usar uno a punto de expirar. */
     private static final Duration VIGENCIA = Duration.ofHours(23);
     private static final String OPERACION = "authenticate";
 
@@ -48,10 +47,6 @@ public class GestopagoTokenProvider {
         }
     }
 
-    /**
-     * Descarta el token solo si es el mismo que el proveedor rechazó; así un hilo lento
-     * no borra un token que otro hilo ya renovó.
-     */
     public void invalidar(String tokenRechazado) {
         candado.lock();
         try {

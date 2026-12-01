@@ -45,10 +45,6 @@ public class GestopagoHttpClient implements GestopagoClient {
         }
     }
 
-    /**
-     * Si el token fue rechazado se renueva y se reintenta UNA sola vez. Es seguro aquí porque
-     * es una consulta de solo lectura; en un pago (sendTx) NO se reintenta automáticamente.
-     */
     private String consultarXml() {
         String token = tokenProvider.obtenerToken();
         try {

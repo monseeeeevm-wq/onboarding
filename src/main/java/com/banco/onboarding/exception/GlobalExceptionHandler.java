@@ -68,6 +68,30 @@ public class GlobalExceptionHandler {
                 List.of("Envía el cuerpo como application/json"));
     }
 
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    public ResponseEntity<ApiResponse<Void>> manejarCredencialesInvalidas(CredencialesInvalidasException ex) {
+        return construir(HttpStatus.UNAUTHORIZED, "No fue posible iniciar sesión", List.of(ex.getMessage()));
+    }
+
+    @ExceptionHandler(CodigoDobleFactorInvalidoException.class)
+    public ResponseEntity<ApiResponse<Void>> manejarCodigoInvalido(CodigoDobleFactorInvalidoException ex) {
+        return construir(HttpStatus.UNAUTHORIZED, "Verificación fallida", List.of(ex.getMessage()));
+    }
+
+    @ExceptionHandler(TokenInvalidoException.class)
+    public ResponseEntity<ApiResponse<Void>> manejarTokenInvalido(TokenInvalidoException ex) {
+        return construir(HttpStatus.UNAUTHORIZED, "No autorizado", List.of(ex.getMessage()));
+    }
+
+    @ExceptionHandler(SesionActivaException.class)
+    public ResponseEntity<ApiResponse<Void>> manejarSesionActiva(SesionActivaException ex) {
+        String detalle = ex.getDispositivo() != null
+                ? "La sesión activa está en el dispositivo " + ex.getDispositivo()
+                : "Hay otra sesión activa para este usuario";
+        return construir(HttpStatus.CONFLICT, "Ya existe una sesión activa",
+                List.of(detalle, "Para continuar envía cerrarSesionAnterior en true"));
+    }
+
     @ExceptionHandler(GestopagoAutenticacionException.class)
     public ResponseEntity<ApiResponse<Void>> manejarGestopagoAutenticacion(GestopagoAutenticacionException ex) {
         log.error("Fallo de autenticación con Gestopago: {}", ex.getMessage());
